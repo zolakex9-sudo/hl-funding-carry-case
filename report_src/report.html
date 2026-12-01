@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hyperliquid Funding Carry Report</title>
+<style>
+  @page { size: A4; margin: 14mm 15mm 13mm 15mm; }
+  :root { --ink:#16202b; --muted:#5b6673; --line:#d6dbe1; --soft:#f3f5f7; --accent:#0f6b5c; --warn:#8a4b0f; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#fff; color:var(--ink); font-family: Inter, "DejaVu Sans", Arial, sans-serif; font-size: 8.6pt; line-height: 1.38; }
+  h1 { font-size: 15.5pt; line-height:1.15; margin: 0 0 2pt; letter-spacing:-0.2pt; }
+  .sub { color: var(--muted); font-size: 8.4pt; margin-bottom: 7pt; }
+  h2 { font-size: 9.6pt; margin: 9pt 0 3pt; text-transform: uppercase; letter-spacing: 0.6pt; color: var(--accent); }
+  p { margin: 0 0 4pt; }
+  .status { border-left: 3pt solid var(--warn); background: #fbf6ef; padding: 5pt 8pt; margin: 4pt 0 6pt; }
+  .status b { color: var(--warn); }
+  table { width:100%; border-collapse: collapse; margin: 2pt 0 4pt; font-variant-numeric: tabular-nums; }
+  th, td { border-bottom: 0.6pt solid var(--line); padding: 2.6pt 4pt; text-align: left; vertical-align: top; }
+  th { background: var(--soft); font-weight: 600; font-size: 7.8pt; color:#2b3642; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  tr.sens td { background: #fbfbfc; color: #2b3642; font-size: 8pt; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+  .note { color: var(--muted); font-size: 7.8pt; }
+  code, pre { font-family: "DejaVu Sans Mono", monospace; font-size: 7.8pt; }
+  pre { background: var(--soft); border: 0.6pt solid var(--line); padding: 5pt 7pt; margin: 2pt 0 4pt; white-space: pre-wrap; }
+  figure { margin: 5pt 0 7pt; break-inside: avoid; }
+  figure img { width: 100%; border: 0.6pt solid var(--line); display:block; }
+  figcaption { font-size: 7.9pt; color: #2b3642; margin-top: 3pt; }
+  figcaption b { color: var(--ink); }
+  .foot { margin-top: 6pt; border-top: 0.6pt solid var(--line); padding-top: 4pt; color: var(--muted); font-size: 7.2pt; }
+  .pass-no { color: #9b2c2c; font-weight: 600; }
+  .ok { color: var(--accent); font-weight: 600; }
+  .pb { break-before: page; }
+</style>
+</head>
+<body>
+
+<h1>Hyperliquid funding carry: always‑on vs timed</h1>
+<div class="sub">Pre‑registered out‑of‑sample test of a delta‑neutral funding‑capture rule · BTC, ETH, SOL perpetuals · report dated 1 December 2026</div>
+
+<div class="status"><b>Reconstruction from the saved table.</b> The test was run once in June 2026; its raw API responses and console output were not kept. The input used here is the saved local table that run read (funding rates stored as float64). On 1 Dec 2026 it was checked against a fresh pull of the same public endpoint: identical (SHA‑256 of the canonical text up to 16 Jun 2026 00:00 UTC for each coin; the remaining 31 prints compared line by line). With the window end fixed as below, <b>all 18 recorded values reproduce</b> — AR(1), both annual returns, both Sharpe ratios and the verdict for each coin.</div>
+
+<h2>Question</h2>
+<p>A delta‑neutral carry is short the perpetual against an equal spot holding, so it collects funding while funding is positive. Hourly funding is highly persistent (AR(1) 0.87–0.88). Does switching the carry on only when funding is high beat holding it all the time, after costs, out of sample?</p>
+
+<div class="two">
+<div>
+<h2>Two rules</h2>
+<table>
+<tr><th></th><th>A — always on</th><th>B — timed, hysteresis</th></tr>
+<tr><td>Position</td><td>Short perp 1:1 vs spot already held, every hour</td><td>On if the previous hour's funding &gt; threshold; flat if it is &lt; 0; otherwise hold</td></tr>
+<tr><td>Threshold</td><td>—</td><td>Chosen on in‑sample only, from {0, 0.001, 0.002, 0.005, 0.01}% per hour</td></tr>
+<tr><td>P&amp;L</td><td colspan="2">Funding received on the short notional while on; no lookahead (decision uses hour t−1)</td></tr>
+</table>
+<p class="note">Pass test for B, frozen before the out‑of‑sample read: net Sharpe &gt; 1.0, annual net return above A, cumulative net &gt; 0.</p>
+</div>
+<div>
+<h2>Cost model (frozen)</h2>
+<table>
+<tr><th>Component</th><th class="n">Value</th><th>Applied</th></tr>
+<tr><td>Taker fee</td><td class="n">0.045%</td><td>per fill, on notional</td></tr>
+<tr><td>Half of quoted spread (0.02%)</td><td class="n">0.010%</td><td>per fill</td></tr>
+<tr><td><b>Cost per switch</b></td><td class="n"><b>0.055%</b></td><td>A: once at entry · B: every on/off</td></tr>
+<tr><td>Spot (hedge) leg</td><td class="n">—</td><td>held, not traded by the rules</td></tr>
+<tr><td colspan="3" class="note">Not modelled: slippage beyond half‑spread, depth, basis between spot and perp, margin and liquidation, cost of collateral.</td></tr>
+</table>
+</div>
+</div>
+
+<h2>Windows (UTC, start inclusive, end exclusive)</h2>
+<p>In‑sample 2023‑06‑01 → 2025‑05‑31 · Out‑of‑sample 2025‑06‑01 → <b>2026‑06‑17 07:00, fixed</b> (9,151 hourly prints). The original code had no end date and read every row in the table; the run time was not logged. The saved table ends with the 2026‑06‑17 06:00 print, so the end is fixed right after it. Any end from 17 Jun 01:00 to 07:00 reproduces all recorded values; earlier ends do not.</p>
+
+<h2>Result — out of sample, net of costs</h2>
+<table>
+<tr><th>Asset</th><th class="n">OOS hours</th><th class="n">A annual net</th><th class="n">B annual net</th><th class="n">B in market</th><th class="n">B switches</th><th class="n">Sharpe A / B, raw</th><th class="n">Sharpe A / B, AR(1)‑adj.</th><th>B passes</th><th>vs recorded</th></tr>
+<tr><td><b>BTC</b></td><td class="n">9,151</td><td class="n">7.3%</td><td class="n">0.9%</td><td class="n">5.1%</td><td class="n">4</td><td class="n">61.0 / 7.5</td><td class="n">26.4 / 5.7</td><td class="pass-no">No</td><td class="ok">6/6</td></tr>
+<tr><td><b>ETH</b></td><td class="n">9,151</td><td class="n">7.6%</td><td class="n">1.2%</td><td class="n">4.0%</td><td class="n">2</td><td class="n">54.9 / 11.0</td><td class="n">22.0 / 5.7</td><td class="pass-no">No</td><td class="ok">6/6</td></tr>
+<tr><td><b>SOL</b></td><td class="n">9,151</td><td class="n">2.0%</td><td class="n">1.0%</td><td class="n">3.8%</td><td class="n">4</td><td class="n">6.3 / 7.6</td><td class="n">2.7 / 5.1</td><td class="pass-no">No</td><td class="ok">6/6</td></tr>
+<tr class="sens"><td colspan="10"><b>Sensitivity — OOS end 2026‑06‑16 00:00 UTC</b> (the date written in the research log; 9,120 hours). Annual net returns, switches and the verdict are unchanged for all three. Changed at the precision shown: <b>BTC</b> B in market 5.2%, B AR(1)‑adj. Sharpe 5.8; <b>ETH</b> B in market 4.1%, raw Sharpe A / B 54.7 / 11.1; <b>SOL</b> no change.</td></tr>
+</table>
+<p class="note">Annual net = mean hourly net × 8,760, simple. Raw Sharpe uses i.i.d. hourly scaling and is overstated on autocorrelated returns; the AR(1)‑adjusted column (÷√((1+φ)/(1−φ))) was added on 1 Dec 2026 and is not part of the frozen test. Both remain overstated because the model holds only funding.</p>
+
+
+<h2 class="pb">Live proof position after the test — Hyperliquid app</h2>
+<p class="note">Screens from the Hyperliquid app (Portfolio page, account connected, filtered by market with the app's own filter). Times of day, sizes, trade values, fees, payments and P&amp;L are masked; the account address is cropped; dates, prices and funding rates are market data and left visible. The live period lies after the backtest window: it checks the mechanics of the carry, not the backtest.</p>
+<figure>
+<img src="trade_history.png" alt="Hyperliquid Trade History, carry account">
+<figcaption id="cap1"><b>Trade History — both legs.</b> Spot bought and perpetual shorted in the same hour on 3 Jul 2026 at nearly the same price, with sizes equal to within 0.04%. Both legs were closed on 24 Aug 2026 at the same price after a +43% ETH move, so the gain on the spot leg and the loss on the short offset each other. An earlier unhedged test short (17–30 Jun) is not shown; it is listed as an error in the dated live record (DECISION_RECORD.md).</figcaption>
+</figure>
+<figure>
+<img src="funding_history.png" alt="Hyperliquid Funding History, carry account">
+<figcaption id="cap2"><b>Funding History — payments on the short.</b> The app shows older funding as daily totals; the last 12 days of the hold are visible. Over the whole hold (3 Jul – 24 Aug 2026, 52 days) the short received funding on 52 of 53 days. We tracked the funding payments and fees, and the trade ended with a small gain after fees. Source: the account's fills and funding history from the public Hyperliquid API (<code>userFillsByTime</code>, <code>userFunding</code>), pulled 1 Dec 2026 and kept with SHA‑256 hashes in an internal annex, available for review under NDA.</figcaption>
+</figure>
+
+<p><b>Reading.</b> B loses because it is almost never in the market: in‑sample selected the top threshold (0.01% per hour, 8× the standard rate) for every coin, so B held a position on 4–5% of hours. One switch costs about 63–65 hours of average out‑of‑sample funding on BTC and ETH (234 on SOL). Persistence is real, but timing on it does not pay after costs. <b>Decision it drove:</b> the live trial was set as an always‑on ETH carry, with the hysteresis rule kept only as an exit for persistent negative funding, and it was not sized from the backtest (specification ratified 19 Jun 2026; see DECISION_RECORD.md).</p>
+
+<h2>Run it</h2>
+<pre>python3 run_case.py                         # check data vs MANIFEST, run both rules, write results/
+python3 -m unittest discover -s tests -v    # 11 tests: frozen settings, no lookahead, costs, data
+python3 run_case.py --download              # optional: re-pull the window from the public API first</pre>
+<p class="note">Python 3.9+, standard library only. Data: POST https://api.hyperliquid.xyz/info {"type":"fundingHistory"}, BTC/ETH/SOL, 2023‑06‑01 → 2026‑06‑17 06:00 UTC, 26,545 prints per coin; first in‑sample week is 8‑hourly and 3 in‑sample hours are missing (not interpolated); out‑of‑sample has no gaps.</p>
+
+<div class="foot">Package <code>hl-funding-carry-case</code> · data SHA‑256: BTC <code>abd018ac…</code> ETH <code>084eec98…</code> SOL <code>fea2b8dc…</code> (full values in data/MANIFEST.json) · Screens: address cropped; times of day, sizes, values, fees, payments and P&amp;L masked · Not investment advice.</div>
+</body>
+</html>

@@ -1,0 +1,17 @@
+coin OOS hours   AR1      thr | A always-on  B timed (annual net %) | A Sharpe B Sharpe (raw) |  A adj  B adj |  B on  B sw | PASS | match to 2026-06-16 record
+BTC       9151  0.88  0.00010 |        7.34     0.91               |     61.0      7.5       |   26.4    5.7 |    5%     4 | no   | 6/6
+BTC*      9120  0.88  0.00010 |        7.35     0.91               |     61.0      7.5       |   26.4    5.8 |    5%     4 | no   | 6/6
+ETH       9151  0.87  0.00010 |        7.59     1.20               |     54.9     11.0       |   22.0    5.7 |    4%     2 | no   | 6/6
+ETH*      9120  0.87  0.00010 |        7.59     1.20               |     54.7     11.1       |   22.0    5.7 |    4%     2 | no   | 4/6 (differs: base_sh, cond_sh)
+SOL       9151  0.88  0.00010 |        2.01     0.98               |      6.3      7.6       |    2.7    5.1 |    4%     4 | no   | 6/6
+SOL*      9120  0.88  0.00010 |        2.00     0.99               |      6.3      7.6       |    2.7    5.1 |    4%     4 | no   | 6/6
+
+A = always-on short perp vs existing spot; B = enter when last funding > IS-chosen threshold, exit when it turns negative.
+Raw Sharpe uses i.i.d. hourly scaling and is overstated; 'adj' divides by sqrt((1+phi)/(1-phi)), phi = AR(1) of the nets
+(informational, added 2026-12-01, not part of the frozen test). B on = share of OOS hours in position; B sw = switches.
+Rows marked * end the OOS window at 2026-06-16 00:00 UTC, the calendar date written in the research log (sensitivity only).
+
+Sensitivity vs frozen window, at the precision shown in README and REPORT (generated, not hand-written):
+  BTC: B in market 5.1% -> 5.2%; B Sharpe AR(1)-adj 5.7 -> 5.8
+  ETH: B in market 4.0% -> 4.1%; A Sharpe raw 54.9 -> 54.7; B Sharpe raw 11.0 -> 11.1
+  SOL: no change

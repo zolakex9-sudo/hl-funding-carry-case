@@ -1,0 +1,125 @@
+{
+ "dataset": "Hyperliquid perpetual funding history, BTC / ETH / SOL, one print per funding interval",
+ "source": {
+  "endpoint": "https://api.hyperliquid.xyz/info",
+  "method": "POST",
+  "body": {
+   "type": "fundingHistory",
+   "coin": "<COIN>",
+   "startTime": "<ms>",
+   "endTime": "<ms>"
+  },
+  "pagination": "500 rows per call; next startTime = last time + 1 ms",
+  "auth": "none (public)"
+ },
+ "window_utc": {
+  "start": "2023-06-01T00:00:00Z",
+  "end_exclusive": "2026-06-17T07:00:00Z"
+ },
+ "frozen_test_windows_utc": {
+  "in_sample": [
+   "2023-06-01T00:00:00Z",
+   "2025-05-31T00:00:00Z"
+  ],
+  "out_of_sample": [
+   "2025-06-01T00:00:00Z",
+   "2026-06-17T07:00:00Z"
+  ],
+  "convention": "start inclusive, end exclusive"
+ },
+ "columns": {
+  "time_ms": "funding time from the API (epoch ms, UTC)",
+  "time_utc": "same, ISO 8601",
+  "funding_rate": "rate per funding interval as a fraction; canonical decimal (see canonical_form)"
+ },
+ "canonical_form": "line = time_ms + ',' + shortest round-trip decimal of the float64 rate formatted like ECMAScript Number->String; lines ascending by time joined with '\\n', no trailing newline",
+ "provenance": {
+  "snapshot": "Exported on 2026-12-01 from the local research store that the original 2026-06-16 run read (table hl_funding). That store holds rates as float64, not the API's original strings, and ends with the 2026-06-17 06:00 UTC print (its last download). The raw API responses and the console output of the original run were not kept.",
+  "public_recheck": {
+   "date_utc": "2026-12-01",
+   "how": "Independent pull of the same endpoint from a browser; canonical text hashed in the browser.",
+   "per_coin": {
+    "BTC": {
+     "rows_before_2026_06_16": 26514,
+     "browser_sha256_canonical_before_2026_06_16": "21ab0206280d9a8f38994aea7f985d2b417004b6faea673b4e46a1eddf0a86f7",
+     "equal_to_snapshot_before_2026_06_16": true,
+     "rows_2026_06_16_to_2026_06_17_0600": 31,
+     "those_rows_equal_line_by_line": true,
+     "api_rate_strings_not_in_canonical_notation": 533
+    },
+    "ETH": {
+     "rows_before_2026_06_16": 26514,
+     "browser_sha256_canonical_before_2026_06_16": "d21865238471b20f82bbf467aa0f6f21e3f5f1f5ed0eda1f36afa4442d29746a",
+     "equal_to_snapshot_before_2026_06_16": true,
+     "rows_2026_06_16_to_2026_06_17_0600": 31,
+     "those_rows_equal_line_by_line": true,
+     "api_rate_strings_not_in_canonical_notation": 521
+    },
+    "SOL": {
+     "rows_before_2026_06_16": 26514,
+     "browser_sha256_canonical_before_2026_06_16": "e788d4a5c2459ebb3d83f9c25044d662f64e17256b7a29a1c724d08dbc31bb86",
+     "equal_to_snapshot_before_2026_06_16": true,
+     "rows_2026_06_16_to_2026_06_17_0600": 31,
+     "those_rows_equal_line_by_line": true,
+     "api_rate_strings_not_in_canonical_notation": 501
+    }
+   }
+  }
+ },
+ "files": {
+  "BTC": {
+   "path": "hl_funding_BTC.csv",
+   "rows": 26545,
+   "first_time_utc": "2023-06-01T00:00:00.139Z",
+   "last_time_utc": "2026-06-17T06:00:00.002Z",
+   "sha256_file": "abd018ac88e96f829f7bbb6cee46aff07d17f16b53eaee23b4c949fa3a855404",
+   "sha256_canonical_all_rows": "a8a3e5591115138ec3437662a15af9c08e22b4ad5786db932529dcb8b3116376",
+   "split_utc": "2026-06-16T00:00:00.000Z",
+   "rows_before_split": 26514,
+   "sha256_canonical_before_split": "21ab0206280d9a8f38994aea7f985d2b417004b6faea673b4e46a1eddf0a86f7",
+   "gaps": {
+    "intervals_over_1_5h": 24,
+    "missing_hours": 150,
+    "first_gap_utc": "2023-06-01T00:00:00.139Z",
+    "last_gap_utc": "2024-08-15T12:00:00.001Z",
+    "longest_gap_hours": 8.0
+   }
+  },
+  "ETH": {
+   "path": "hl_funding_ETH.csv",
+   "rows": 26545,
+   "first_time_utc": "2023-06-01T00:00:00.139Z",
+   "last_time_utc": "2026-06-17T06:00:00.002Z",
+   "sha256_file": "084eec98b00fcc3ff81a5bc1796869cf5086977ac03fd5d066613ba24a4c0463",
+   "sha256_canonical_all_rows": "f9ca8cfb6afb545a2d107b1dafc4c6c24c1d47a52c0d15ff43c2a8e24eed69a8",
+   "split_utc": "2026-06-16T00:00:00.000Z",
+   "rows_before_split": 26514,
+   "sha256_canonical_before_split": "d21865238471b20f82bbf467aa0f6f21e3f5f1f5ed0eda1f36afa4442d29746a",
+   "gaps": {
+    "intervals_over_1_5h": 24,
+    "missing_hours": 150,
+    "first_gap_utc": "2023-06-01T00:00:00.139Z",
+    "last_gap_utc": "2024-08-15T12:00:00.001Z",
+    "longest_gap_hours": 8.0
+   }
+  },
+  "SOL": {
+   "path": "hl_funding_SOL.csv",
+   "rows": 26545,
+   "first_time_utc": "2023-06-01T00:00:00.139Z",
+   "last_time_utc": "2026-06-17T06:00:00.002Z",
+   "sha256_file": "fea2b8dcfaec724233731b3135d431e8c2ef9bac9fadd162b6e66209df2e35bf",
+   "sha256_canonical_all_rows": "db149b303e691a4077a8e6c8e992af745eeff0b603830c1dcb3559defc296544",
+   "split_utc": "2026-06-16T00:00:00.000Z",
+   "rows_before_split": 26514,
+   "sha256_canonical_before_split": "e788d4a5c2459ebb3d83f9c25044d662f64e17256b7a29a1c724d08dbc31bb86",
+   "gaps": {
+    "intervals_over_1_5h": 24,
+    "missing_hours": 150,
+    "first_gap_utc": "2023-06-01T00:00:00.139Z",
+    "last_gap_utc": "2024-08-15T12:00:00.001Z",
+    "longest_gap_hours": 8.0
+   }
+  }
+ }
+}
